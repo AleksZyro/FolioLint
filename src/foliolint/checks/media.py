@@ -6,6 +6,7 @@ from foliolint.check_metadata import MEDIA
 from foliolint.checks.common import _iter_files, _read_text
 from foliolint.config import ShowcaseConfig
 from foliolint.models import CheckResult
+from foliolint.paths import ignored_path
 
 
 def check_media(path: Path, config: ShowcaseConfig) -> CheckResult:
@@ -18,7 +19,10 @@ def check_media(path: Path, config: ShowcaseConfig) -> CheckResult:
             if len(media_files) == 20:
                 break
 
-    readme_text = _read_text(path / "README.md").lower()
+    readme = path / "README.md"
+    readme_text = (
+        "" if ignored_path(readme, path, config.ignore.paths) else _read_text(readme).lower()
+    )
     readme_mentions_media = any(
         term in readme_text for term in (*MEDIA_EXTENSIONS, "screenshot", "demo", "![")
     )

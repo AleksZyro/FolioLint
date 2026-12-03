@@ -4,21 +4,22 @@ from itertools import islice
 from pathlib import Path
 
 from foliolint.check_metadata import TESTS
-from foliolint.checks.common import _ignored_paths, _iter_files, _read_text, _workflow_files
+from foliolint.checks.common import _iter_files, _read_text, _workflow_files
 from foliolint.checks.project_type import _read_package_json
 from foliolint.config import ShowcaseConfig
 from foliolint.models import CheckResult
-from foliolint.paths import directory
+from foliolint.paths import directory, ignored_path
 
 
 def check_tests(path: Path, config: ShowcaseConfig) -> CheckResult:
-    has_tests_dir = "tests" not in _ignored_paths(config) and directory(path / "tests")
+    tests_dir = path / "tests"
+    has_tests_dir = directory(tests_dir) and not ignored_path(tests_dir, path, config.ignore.paths)
     test_files = list(
         islice((file for file in _iter_files(path, config) if _is_test_file(file)), 10)
     )
-    scripts = _read_package_json(path / "package.json").get("scripts")
+    scripts = _read_package_json(path / "package.json", path, config.ignore.paths).get("scripts")
     package_test = isinstance(scripts, dict) and isinstance(scripts.get("test"), str)
-    workflows = _workflow_files(path)
+    workflows = _workflow_files(path, config)
     tools = _workflow_tools(workflows)
     github_actions = bool(tools)
     points = 0

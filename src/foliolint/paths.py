@@ -1,6 +1,7 @@
-"""Classify scan entries without following links or Windows reparse points."""
+"""Classify scan entries and match configured paths without following links."""
 
 import stat
+from collections.abc import Iterable
 from pathlib import Path
 
 
@@ -20,3 +21,17 @@ def regular_file(path: Path) -> bool:
 
 def directory(path: Path) -> bool:
     return stat.S_ISDIR(entry_mode(path))
+
+
+def ignored_path(path: Path, root: Path, ignored_paths: Iterable[str]) -> bool:
+    """Return whether a project-relative path matches an ignored path or directory."""
+    try:
+        relative = path.relative_to(root).as_posix()
+    except ValueError:
+        return False
+
+    for ignored in ignored_paths:
+        normalized = ignored.strip("/\\").replace("\\", "/")
+        if normalized and (relative == normalized or relative.startswith(f"{normalized}/")):
+            return True
+    return False

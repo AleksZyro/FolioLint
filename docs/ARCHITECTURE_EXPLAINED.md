@@ -62,8 +62,11 @@ Report und dient beim Baseline-Vergleich als Schlüssel.
 Jeder Check bekommt den Ordner und die Konfiguration. Steht seine ID in
 `ignore.checks`, liefert die Registry direkt ein Ergebnis mit Status `ignored`
 und null möglichen Punkten. Die Check-Funktion läuft dann nicht. `ignore.paths`
-wirkt bei den Checks, die den gemeinsamen Datei-Walk verwenden. Ein direkter
-Zugriff, etwa auf die README im Projektstamm, ist davon nicht generell betroffen.
+schliesst passende Dateien und Verzeichnisse aus allen dateibasierten Checks aus.
+Ein Eintrag wie `dist` gilt auch für Dateien unterhalb dieses Ordners. Checks,
+deren einzige Eingabe ignoriert ist, etwa README- und Demo-Check, erhalten den
+Status `ignored` und zählen nicht zum Score. Bei Checks mit mehreren Eingaben
+werden nur die nicht ignorierten Dateien als Hinweise verwendet.
 
 Der Projekttyp kommt aus `project.type` oder wird erkannt. Bei Typen wie
 `python-cli` oder `library` sinkt das Maximum für Media und Demo von je 10 auf

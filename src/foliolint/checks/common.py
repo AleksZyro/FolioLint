@@ -6,7 +6,7 @@ from os import scandir
 from pathlib import Path
 
 from foliolint.config import ShowcaseConfig
-from foliolint.paths import directory, regular_file
+from foliolint.paths import directory, ignored_path, regular_file
 
 
 def _iter_files(
@@ -23,7 +23,6 @@ def _iter_paths(
     """Yield each directory's entries before descending, as Path.rglob does."""
     if ".git" in path.parts:
         return
-    ignored = _ignored_paths(config)
     pending = [path]
     while pending:
         folder = pending.pop()
@@ -37,7 +36,7 @@ def _iter_paths(
                 if entry.name == ".git":
                     continue
                 item = folder / entry.name
-                if ignored and item.relative_to(path).as_posix() in ignored:
+                if ignored_path(item, path, config.ignore.paths):
                     continue
                 if entry.is_symlink():
                     continue
@@ -53,10 +52,6 @@ def _iter_paths(
         pending.extend(reversed(children))
 
 
-def _ignored_paths(config: ShowcaseConfig) -> set[str]:
-    return {entry.strip("/\\") for entry in config.ignore.paths}
-
-
 def _read_text(path: Path) -> str:
     if not regular_file(path):
         return ""
@@ -70,14 +65,20 @@ def _has_any_term(text: str, terms: list[str]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text) for term in terms)
 
 
-def _workflow_files(path: Path) -> list[Path]:
+def _workflow_files(path: Path, config: ShowcaseConfig | None = None) -> list[Path]:
     workflows = path / ".github" / "workflows"
-    if not directory(path / ".github") or not directory(workflows):
+    if (
+        (config and ignored_path(workflows, path, config.ignore.paths))
+        or not directory(path / ".github")
+        or not directory(workflows)
+    ):
         return []
     return [
         file
         for file in workflows.iterdir()
-        if file.suffix in {".yml", ".yaml"} and regular_file(file)
+        if file.suffix in {".yml", ".yaml"}
+        and regular_file(file)
+        and not (config and ignored_path(file, path, config.ignore.paths))
     ]
 
 

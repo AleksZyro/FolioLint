@@ -24,7 +24,7 @@ def scan_project(path: Path, *, include_score: bool = True, strict: bool = False
         if metadata is not None and "project_type" in metadata.details:
             project_type = metadata.details["project_type"]
         else:
-            project_type, _ = detect_project_type(root)
+            project_type, _ = detect_project_type(root, config.ignore.paths)
     checks = apply_project_type(checks, project_type)
     if strict:
         checks = apply_strict_mode(checks)

@@ -7,11 +7,22 @@ from foliolint.check_metadata import DEMO
 from foliolint.checks.common import _has_any_term, _read_text
 from foliolint.config import ShowcaseConfig
 from foliolint.models import CheckResult
+from foliolint.paths import ignored_path
 
 
 def check_demo(path: Path, config: ShowcaseConfig) -> CheckResult:
-    del config
-    readme_text = _read_text(path / "README.md").lower()
+    readme = path / "README.md"
+    if ignored_path(readme, path, config.ignore.paths):
+        return CheckResult(
+            category=DEMO.category,
+            status="ignored",
+            message="Demo check skipped because README.md is ignored.",
+            points=0,
+            max_points=0,
+            details={"hosted_demo": False, "local_demo": False, "ignored_path": "README.md"},
+            explanation="Demo check skipped because README.md is listed in ignore.paths.",
+        )
+    readme_text = _read_text(readme).lower()
     hosted_demo = bool(
         re.search(r"https?://[^\s)]+(netlify\.app|vercel\.app|github\.io)", readme_text)
     )

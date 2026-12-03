@@ -5,15 +5,29 @@ from pathlib import Path
 from foliolint.check_metadata import LICENSE
 from foliolint.config import ShowcaseConfig
 from foliolint.models import CheckResult
-from foliolint.paths import regular_file
+from foliolint.paths import ignored_path, regular_file
 
 
 def check_license(path: Path, config: ShowcaseConfig) -> CheckResult:
-    del config
-    found = any(
-        child.name.upper() in {"LICENSE", "LICENCE", "COPYING"} and regular_file(child)
+    license_files = [
+        child
         for child in path.iterdir()
-    )
+        if child.name.upper() in {"LICENSE", "LICENCE", "COPYING"} and regular_file(child)
+    ]
+    available_files = [
+        child for child in license_files if not ignored_path(child, path, config.ignore.paths)
+    ]
+    if license_files and not available_files:
+        return CheckResult(
+            category=LICENSE.category,
+            status="ignored",
+            message="License file ignored by path configuration.",
+            points=0,
+            max_points=0,
+            details={"found": False, "ignored_paths": [file.name for file in license_files]},
+            explanation="License check skipped because all detected license files are ignored.",
+        )
+    found = bool(available_files)
     if found:
         message = "License file found."
         explanation = "License gets 10/10 because LICENSE, LICENCE or COPYING exists."

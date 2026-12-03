@@ -7,18 +7,19 @@ from foliolint.checks.common import _workflow_files
 from foliolint.checks.project_type import detect_project_type
 from foliolint.config import ShowcaseConfig
 from foliolint.models import CheckResult
-from foliolint.paths import regular_file
+from foliolint.paths import ignored_path, regular_file
 
 
 def check_metadata(path: Path, config: ShowcaseConfig) -> CheckResult:
-    del config
-    workflows = _workflow_files(path)
-    project_type, type_evidence = detect_project_type(path)
+    workflows = _workflow_files(path, config)
+    project_type, type_evidence = detect_project_type(path, config.ignore.paths)
     found = {
-        "pyproject.toml": regular_file(path / "pyproject.toml"),
-        "requirements.txt": regular_file(path / "requirements.txt"),
-        "package.json": regular_file(path / "package.json"),
-        "vite.config": any(path.glob("vite.config.*")),
+        "pyproject.toml": _available_file(path, path / "pyproject.toml", config),
+        "requirements.txt": _available_file(path, path / "requirements.txt", config),
+        "package.json": _available_file(path, path / "package.json", config),
+        "vite.config": any(
+            _available_file(path, file, config) for file in path.glob("vite.config.*")
+        ),
         ".github/workflows": bool(workflows),
         "workflow_files": [file.relative_to(path).as_posix() for file in workflows],
         "project_type": project_type,
@@ -54,3 +55,7 @@ def check_metadata(path: Path, config: ShowcaseConfig) -> CheckResult:
         ),
         recommendations=recommendations,
     )
+
+
+def _available_file(root: Path, file: Path, config: ShowcaseConfig) -> bool:
+    return regular_file(file) and not ignored_path(file, root, config.ignore.paths)

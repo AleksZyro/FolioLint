@@ -8,6 +8,7 @@ from foliolint.check_metadata import HYGIENE
 from foliolint.checks.common import GENERATED_DIRS, _iter_paths, _read_text
 from foliolint.config import ShowcaseConfig
 from foliolint.models import CheckResult
+from foliolint.paths import ignored_path
 
 
 def check_hygiene(path: Path, config: ShowcaseConfig) -> CheckResult:
@@ -18,7 +19,12 @@ def check_hygiene(path: Path, config: ShowcaseConfig) -> CheckResult:
     large_files: list[str] = []
     threshold_bytes = config.thresholds.large_file_mb * 1024 * 1024
     tracked_paths = _git_tracked_paths(path)
-    gitignore_patterns = _read_gitignore_patterns(path) if tracked_paths is None else []
+    gitignore_patterns = (
+        _read_gitignore_patterns(path)
+        if tracked_paths is None
+        and not ignored_path(path / ".gitignore", path, config.ignore.paths)
+        else []
+    )
     tracked_dirs = {
         parent.as_posix() for file in tracked_paths or () for parent in PurePosixPath(file).parents
     }
