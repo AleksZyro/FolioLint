@@ -184,7 +184,7 @@ README_HEADINGS = {
         "schnellstart",
     ],
     "tests": ["tests", "testing", "test suite", "qualitätssicherung", "tests ausführen"],
-    "limitations": ["status", "limitations", "limits", "roadmap", "grenzen"],
+    "limitations": ["status", "limitations", "limits", "roadmap", "grenzen", "einschränkungen"],
     "screenshot_or_demo": ["demo", "screenshot", "screenshots", "preview"],
 }
 

@@ -145,3 +145,11 @@ def test_german_tests_heading(tmp_path: Path) -> None:
     result = check_readme(tmp_path, ShowcaseConfig())
 
     assert result.details["matches"]["tests"] == ["heading 'qualitätssicherung'"]
+
+
+def test_german_limitations_heading(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("## Einschränkungen\n", encoding="utf-8")
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["matches"]["limitations"] == ["heading 'einschränkungen'"]
