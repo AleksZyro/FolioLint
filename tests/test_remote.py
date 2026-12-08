@@ -449,3 +449,22 @@ class _FakeResponse:
 
     def read(self, size: int = -1) -> bytes:
         return self._stream.read(size)
+
+
+def test_archive_limit_reports_the_original_error(monkeypatch) -> None:
+    from foliolint import remote
+
+    attempts = []
+
+    def download(url, *args, **kwargs):
+        attempts.append(url)
+
+    def extract(*args, **kwargs):
+        raise remote.ArchiveTooLargeError("archive file limit")
+
+    monkeypatch.setattr(remote, "download_zip", download)
+    monkeypatch.setattr(remote, "extract_zip", extract)
+    with pytest.raises(remote.ArchiveTooLargeError, match="archive file limit"):
+        with remote.prepare_remote_repository("https://github.com/example/project"):
+            pytest.fail("Archive exceeded its limit")
+    assert len(attempts) == 1

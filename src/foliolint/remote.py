@@ -89,7 +89,7 @@ def prepare_remote_repository(
                 )
                 extract_zip(zip_path, temp_path)
                 repo_path = find_extracted_repo(temp_path, zip_path)
-            except DownloadTooLargeError:
+            except (DownloadTooLargeError, ArchiveTooLargeError):
                 raise
             except RemoteScanError as error:
                 last_error = error
