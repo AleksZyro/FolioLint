@@ -248,7 +248,14 @@ def format_baseline(baseline: dict) -> str:
         lines.append("Repository identity: matched")
     changes = baseline.get("changed_checks", [])
     for change in changes:
-        lines.append(f"- {change.get('category')}: {change.get('change')}")
+        summary = f"- {change.get('category')}: {change.get('change')}"
+        if change.get("change") == "changed":
+            previous = change.get("from", {})
+            current = change.get("to", {})
+            old_points, new_points = previous.get("points"), current.get("points")
+            if type(old_points) is int and type(new_points) is int and old_points != new_points:
+                summary += f" ({old_points} -> {new_points} points, {new_points - old_points:+d})"
+        lines.append(summary)
     if not changes:
         lines.append("- No category changes")
     return "\n".join(lines)

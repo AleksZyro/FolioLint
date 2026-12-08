@@ -200,3 +200,20 @@ def _git_repository(path: Path, origin: str) -> Path:
 
 def _git(path: Path, *args: str) -> None:
     subprocess.run(["git", *args], cwd=path, check=True, capture_output=True, text=True)
+
+
+def test_readable_point_delta_for_changed_checks() -> None:
+    text = format_baseline(
+        {
+            "changed_checks": [
+                {
+                    "category": "README",
+                    "change": "changed",
+                    "from": {"points": 12},
+                    "to": {"points": 16},
+                }
+            ]
+        }
+    )
+
+    assert "README: changed (12 -> 16 points, +4)" in text
