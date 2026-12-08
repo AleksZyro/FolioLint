@@ -57,13 +57,33 @@ def detect_project_type(
         evidence.append("pyproject.toml")
         pyproject = _read_pyproject(pyproject_path)
         project = pyproject.get("project", {})
-        if isinstance(project, dict) and isinstance(project.get("scripts"), dict):
+        scripts = project.get("scripts") if isinstance(project, dict) else None
+        if isinstance(scripts, dict) and any(
+            isinstance(target, str) and target.strip() for target in scripts.values()
+        ):
             evidence.append("pyproject.toml project.scripts")
+            return "python-cli", evidence
+        tools = pyproject.get("tool")
+        poetry = tools.get("poetry") if isinstance(tools, dict) else None
+        scripts = poetry.get("scripts") if isinstance(poetry, dict) else None
+        if isinstance(scripts, dict) and any(
+            isinstance(target, str) and target.strip() for target in scripts.values()
+        ):
+            evidence.append("pyproject.toml tool.poetry.scripts")
             return "python-cli", evidence
         return "python", evidence
     if _available_file(path, path / "requirements.txt", ignored_paths):
         evidence.append("requirements.txt")
         return "python", evidence
+    src = path / "src"
+    if directory(src) and not ignored_path(src, path, ignored_paths):
+        for package_dir in src.glob("*"):
+            if not package_dir.name.isidentifier() or not directory(package_dir):
+                continue
+            initializer = package_dir / "__init__.py"
+            if _available_file(path, initializer, ignored_paths):
+                evidence.append("src package (__init__.py)")
+                return "python", evidence
     if any(_available_file(path, file, ignored_paths) for file in path.glob("*.html")):
         evidence.append("HTML entrypoint")
         return "static-web", evidence

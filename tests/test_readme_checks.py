@@ -121,3 +121,46 @@ def test_readme_detects_description_without_broad_length_fallback(tmp_path: Path
     result = check_readme(tmp_path, ShowcaseConfig())
 
     assert result.details["purpose"] is True
+
+
+def test_german_setup_heading(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("## Voraussetzungen\n", encoding="utf-8")
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["matches"]["setup"] == ["heading 'voraussetzungen'"]
+
+
+def test_german_usage_heading(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("## Bedienung\n", encoding="utf-8")
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["matches"]["usage"] == ["heading 'bedienung'"]
+
+
+def test_german_tests_heading(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("## Qualitätssicherung\n", encoding="utf-8")
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["matches"]["tests"] == ["heading 'qualitätssicherung'"]
+
+
+def test_german_limitations_heading(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("## Einschränkungen\n", encoding="utf-8")
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["matches"]["limitations"] == ["heading 'einschränkungen'"]
+
+
+def test_virtualenv_command_is_setup_evidence_only(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(
+        "# Example\n\n```sh\npython -m venv .venv\n```\n", encoding="utf-8"
+    )
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["setup"] is True
+    assert result.details["usage"] is False

@@ -115,7 +115,14 @@ def _readme_evidence(text: str) -> dict[str, list[str]]:
 
     for category, commands in README_COMMANDS.items():
         for block in code_blocks:
-            matched = next((command for command in commands if command in block), None)
+            candidate = block
+            if category == "usage":
+                candidate = "\n".join(
+                    line
+                    for line in block.splitlines()
+                    if not re.search(r"\bpython -m (?:venv|pip|pytest|unittest)\b", line)
+                )
+            matched = next((command for command in commands if command in candidate), None)
             if matched:
                 evidence[category].append(f"code command '{matched}'")
                 break
@@ -173,10 +180,18 @@ def _readme_message(found: dict[str, bool]) -> str:
 
 README_HEADINGS = {
     "purpose": ["about", "overview", "description", "purpose", "what is", "ziel", "zweck"],
-    "setup": ["installation", "install", "setup", "requirements"],
-    "usage": ["usage", "quick start", "getting started", "how to run", "nutzung"],
-    "tests": ["tests", "testing", "test suite"],
-    "limitations": ["status", "limitations", "limits", "roadmap", "grenzen"],
+    "setup": ["installation", "install", "setup", "requirements", "einrichtung", "voraussetzungen"],
+    "usage": [
+        "usage",
+        "quick start",
+        "getting started",
+        "how to run",
+        "nutzung",
+        "bedienung",
+        "schnellstart",
+    ],
+    "tests": ["tests", "testing", "test suite", "qualitätssicherung", "tests ausführen"],
+    "limitations": ["status", "limitations", "limits", "roadmap", "grenzen", "einschränkungen"],
     "screenshot_or_demo": ["demo", "screenshot", "screenshots", "preview"],
 }
 
