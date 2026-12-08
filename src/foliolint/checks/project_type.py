@@ -57,7 +57,10 @@ def detect_project_type(
         evidence.append("pyproject.toml")
         pyproject = _read_pyproject(pyproject_path)
         project = pyproject.get("project", {})
-        if isinstance(project, dict) and isinstance(project.get("scripts"), dict):
+        scripts = project.get("scripts") if isinstance(project, dict) else None
+        if isinstance(scripts, dict) and any(
+            isinstance(target, str) and target.strip() for target in scripts.values()
+        ):
             evidence.append("pyproject.toml project.scripts")
             return "python-cli", evidence
         return "python", evidence
