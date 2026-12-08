@@ -173,7 +173,7 @@ def _readme_message(found: dict[str, bool]) -> str:
 
 README_HEADINGS = {
     "purpose": ["about", "overview", "description", "purpose", "what is", "ziel", "zweck"],
-    "setup": ["installation", "install", "setup", "requirements"],
+    "setup": ["installation", "install", "setup", "requirements", "einrichtung", "voraussetzungen"],
     "usage": ["usage", "quick start", "getting started", "how to run", "nutzung"],
     "tests": ["tests", "testing", "test suite"],
     "limitations": ["status", "limitations", "limits", "roadmap", "grenzen"],

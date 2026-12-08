@@ -121,3 +121,11 @@ def test_readme_detects_description_without_broad_length_fallback(tmp_path: Path
     result = check_readme(tmp_path, ShowcaseConfig())
 
     assert result.details["purpose"] is True
+
+
+def test_german_setup_heading(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("## Voraussetzungen\n", encoding="utf-8")
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["matches"]["setup"] == ["heading 'voraussetzungen'"]
