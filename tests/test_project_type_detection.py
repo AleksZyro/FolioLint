@@ -18,3 +18,12 @@ def test_poetry_console_script_selects_cli_profile(tmp_path: Path) -> None:
         "python-cli",
         ["pyproject.toml", "pyproject.toml tool.poetry.scripts"],
     )
+
+
+def test_src_package_detection_respects_ignored_paths(tmp_path: Path) -> None:
+    package = tmp_path / "src" / "example"
+    package.mkdir(parents=True)
+    (package / "__init__.py").touch()
+
+    assert detect_project_type(tmp_path) == ("python", ["src package (__init__.py)"])
+    assert detect_project_type(tmp_path, ["src/example"]) == (None, [])

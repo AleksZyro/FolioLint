@@ -75,6 +75,15 @@ def detect_project_type(
     if _available_file(path, path / "requirements.txt", ignored_paths):
         evidence.append("requirements.txt")
         return "python", evidence
+    src = path / "src"
+    if directory(src) and not ignored_path(src, path, ignored_paths):
+        for package_dir in src.glob("*"):
+            if not package_dir.name.isidentifier() or not directory(package_dir):
+                continue
+            initializer = package_dir / "__init__.py"
+            if _available_file(path, initializer, ignored_paths):
+                evidence.append("src package (__init__.py)")
+                return "python", evidence
     if any(_available_file(path, file, ignored_paths) for file in path.glob("*.html")):
         evidence.append("HTML entrypoint")
         return "static-web", evidence
