@@ -22,6 +22,10 @@ class RemoteScanError(RuntimeError):
     """Raised when a remote repository cannot be prepared for scanning."""
 
 
+class RepositoryNotFoundError(RemoteScanError):
+    """A repository or candidate branch could not be found."""
+
+
 class DownloadTooLargeError(RemoteScanError):
     """Raised when a repository ZIP exceeds the configured download limit."""
 
@@ -101,6 +105,8 @@ def prepare_remote_repository(
             )
             return
 
+    if last_error is not None and not isinstance(last_error, RepositoryNotFoundError):
+        raise last_error
     if branch:
         raise RemoteScanError(
             "FolioLint could not download this repository. Check that the repository is "
@@ -149,7 +155,7 @@ def download_zip(
                     file.write(chunk)
     except urllib.error.HTTPError as error:
         if error.code == 404:
-            raise RemoteScanError(
+            raise RepositoryNotFoundError(
                 "FolioLint could not find that repository or branch. Check that the "
                 "repository is public and that the branch name is correct."
             ) from error

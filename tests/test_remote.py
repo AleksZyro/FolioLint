@@ -242,6 +242,7 @@ def test_scan_url_handles_interrupted_download_and_cleans_up(monkeypatch) -> Non
 
     assert result.exit_code == 2
     assert "could not download" in result.stderr
+    assert "internet connection" in result.stderr
     assert [url.rsplit("/", 1)[-1] for url in attempts] == ["main.zip", "master.zip"]
     assert len(directories) == 2
     assert all(not directory.exists() for directory in directories)
