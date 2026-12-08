@@ -176,7 +176,7 @@ def test_text_baseline_output_keeps_unverified_status_without_category_changes()
         }
     )
 
-    assert "Repository identity: not verified" in text
+    assert "Repository identity: not verified (repository metadata unavailable)" in text
     assert "No category changes" in text
 
 

@@ -241,9 +241,9 @@ def format_baseline(baseline: dict) -> str:
     ]
     status = baseline.get("identity_status")
     if status == "legacy_unverified":
-        lines.append("Repository identity: not verified (legacy baseline)")
+        lines.append("Repository identity: not verified (legacy baseline without provenance)")
     elif status == "unverified":
-        lines.append("Repository identity: not verified")
+        lines.append("Repository identity: not verified (repository metadata unavailable)")
     elif status == "matched":
         lines.append("Repository identity: matched")
     changes = baseline.get("changed_checks", [])
