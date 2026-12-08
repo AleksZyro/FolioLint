@@ -63,6 +63,14 @@ def detect_project_type(
         ):
             evidence.append("pyproject.toml project.scripts")
             return "python-cli", evidence
+        tools = pyproject.get("tool")
+        poetry = tools.get("poetry") if isinstance(tools, dict) else None
+        scripts = poetry.get("scripts") if isinstance(poetry, dict) else None
+        if isinstance(scripts, dict) and any(
+            isinstance(target, str) and target.strip() for target in scripts.values()
+        ):
+            evidence.append("pyproject.toml tool.poetry.scripts")
+            return "python-cli", evidence
         return "python", evidence
     if _available_file(path, path / "requirements.txt", ignored_paths):
         evidence.append("requirements.txt")
