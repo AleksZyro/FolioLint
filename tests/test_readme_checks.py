@@ -153,3 +153,14 @@ def test_german_limitations_heading(tmp_path: Path) -> None:
     result = check_readme(tmp_path, ShowcaseConfig())
 
     assert result.details["matches"]["limitations"] == ["heading 'einschränkungen'"]
+
+
+def test_virtualenv_command_is_setup_evidence_only(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(
+        "# Example\n\n```sh\npython -m venv .venv\n```\n", encoding="utf-8"
+    )
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["setup"] is True
+    assert result.details["usage"] is False

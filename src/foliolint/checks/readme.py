@@ -115,7 +115,14 @@ def _readme_evidence(text: str) -> dict[str, list[str]]:
 
     for category, commands in README_COMMANDS.items():
         for block in code_blocks:
-            matched = next((command for command in commands if command in block), None)
+            candidate = block
+            if category == "usage":
+                candidate = "\n".join(
+                    line
+                    for line in block.splitlines()
+                    if not re.search(r"\bpython -m (?:venv|pip|pytest|unittest)\b", line)
+                )
+            matched = next((command for command in commands if command in candidate), None)
             if matched:
                 evidence[category].append(f"code command '{matched}'")
                 break
