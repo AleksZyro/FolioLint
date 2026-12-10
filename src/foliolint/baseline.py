@@ -28,7 +28,7 @@ def save_baseline(report: ScanReport, path: Path) -> None:
 
 def load_baseline(path: Path) -> dict[str, Any]:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"Could not read baseline file: {path}") from error
     if not isinstance(data, dict) or not isinstance(data.get("checks"), list):

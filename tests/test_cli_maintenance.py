@@ -46,3 +46,19 @@ def test_report_output_cannot_overwrite_a_baseline(tmp_path, flag):
     assert result.exit_code == 2
     assert "different path" in result.stderr
     assert path.read_text(encoding="utf-8") == original
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
+def test_loads_utf8_baselines_with_or_without_byte_order_mark(tmp_path, encoding):
+    path = tmp_path / "baseline.json"
+    baseline = {"checks": [{"category": "Dokumentation"}]}
+    path.write_text(json.dumps(baseline, ensure_ascii=False), encoding=encoding)
+
+    assert load_baseline(path) == baseline
+
+
+def test_incompatible_baseline_encoding_is_still_a_usage_error(tmp_path):
+    path = tmp_path / "baseline.json"
+    path.write_text('{"checks": []}', encoding="utf-16")
+
+    with pytest.raises(ValueError, match="Could not read baseline"):
+        load_baseline(path)
