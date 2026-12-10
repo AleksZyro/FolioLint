@@ -33,6 +33,10 @@ def load_baseline(path: Path) -> dict[str, Any]:
         raise ValueError(f"Could not read baseline file: {path}") from error
     if not isinstance(data, dict) or not isinstance(data.get("checks"), list):
         raise ValueError(f"Invalid FolioLint baseline file: {path}")
+    if "schema_version" in data and (
+        type(data["schema_version"]) is not int or data["schema_version"] != BASELINE_SCHEMA_VERSION
+    ):
+        raise ValueError(f"Unsupported FolioLint baseline schema version: {path}")
     return data
 
 
