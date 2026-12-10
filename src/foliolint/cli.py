@@ -221,6 +221,15 @@ def scan_url(
     )
 
 
+def _same_output_path(output: Path, baseline: Path) -> bool:
+    if output.resolve() == baseline.resolve():
+        return True
+    try:
+        return output.samefile(baseline)
+    except OSError:
+        return False
+
+
 def _finish_scan(
     report: ScanReport,
     *,
@@ -233,6 +242,15 @@ def _finish_scan(
     compare_baseline_path: Path | None,
     fail_under: int | None,
 ) -> None:
+    if output_format == OutputFormat.github and compare_baseline_path is not None:
+        typer.echo("Error: --compare-baseline is unavailable with --format github.", err=True)
+        raise typer.Exit(2)
+    if output is not None and any(
+        path is not None and _same_output_path(output, path)
+        for path in (save_baseline_path, compare_baseline_path)
+    ):
+        typer.echo("Error: Report output must use a different path from baseline files.", err=True)
+        raise typer.Exit(2)
     baseline = _handle_baseline(report, save_baseline_path, compare_baseline_path)
     content = None
     if output_format == OutputFormat.text:
