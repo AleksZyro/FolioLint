@@ -36,7 +36,7 @@ Ausschnitt aus `foliolint list-checks --format json`:
 
 `foliolint init` erstellt `.foliolint.toml` im aktuellen Verzeichnis. Dort lassen sich Pfade und Checks ausschliessen sowie Dateigrössenschwelle und Projekttyp festlegen. Bei CLIs und Bibliotheken zählen Medien und Demos weniger. Ausgeschlossene Checks entfallen aus der Bezugsgrösse. `--details` zeigt die Belege, `--no-score` blendet die Punktzahl aus.
 
-Mit `--save-baseline DATEI` und `--compare-baseline DATEI` verfolgst du Änderungen. Baselines enthalten, soweit verfügbar, die Herkunft des Repositories. Unterschiedliche Identitäten verhindern den Vergleich. Ältere Baselines ohne Herkunft gelten als ungeprüft.
+Mit `--save-baseline DATEI` und `--compare-baseline DATEI` verfolgst du Änderungen. Baselines enthalten, soweit verfügbar, die Herkunft des Repositories. Unterschiedliche Identitäten verhindern den Vergleich. Ältere Baselines ohne Herkunft gelten als ungeprüft. Baseline-Vergleiche lassen sich als Text, JSON, Markdown oder HTML ausgeben.
 
 Die Regeln bewerten Hinweise auf die öffentliche Präsentation. Codequalität und mögliche Zugangsdaten erfordern eine separate Prüfung.
 

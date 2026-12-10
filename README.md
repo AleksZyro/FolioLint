@@ -36,7 +36,7 @@ Example from `foliolint list-checks --format json` (excerpt):
 
 `foliolint init` creates `.foliolint.toml` in the current directory. Configure ignored paths, check IDs, the large-file threshold or the project type. An ignored path excludes that file or directory and its contents from file-based checks. Checks based only on an ignored file, such as README and demo, are marked ignored and excluded from the score. Checks with multiple inputs use the remaining files. CLI and library profiles give less weight to media and demos. `--details` shows evidence and `--no-score` hides the score.
 
-Use `--save-baseline FILE` and `--compare-baseline FILE` to track changes. Baselines record repository provenance when available. Mismatched identities prevent comparison. Legacy baselines without provenance are marked unverified.
+Use `--save-baseline FILE` and `--compare-baseline FILE` to track changes. Baselines record repository provenance when available. Mismatched identities prevent comparison. Legacy baselines without provenance are marked unverified. Display baseline comparisons in text, JSON, Markdown, or HTML format.
 
 The rules measure presentation signals. Assessing code quality and investigating possible secrets require separate review.
 

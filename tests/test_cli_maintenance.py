@@ -62,3 +62,14 @@ def test_incompatible_baseline_encoding_is_still_a_usage_error(tmp_path):
 
     with pytest.raises(ValueError, match="Could not read baseline"):
         load_baseline(path)
+
+def test_github_summary_rejects_an_unrendered_baseline_comparison(tmp_path):
+    path = tmp_path / "baseline.json"
+    path.write_text('{"checks": []}', encoding="utf-8")
+    result = CliRunner().invoke(
+        app, ["scan", str(tmp_path), "--format", "github", "--compare-baseline", str(path)]
+    )
+
+    assert result.exit_code == 2
+    assert "--compare-baseline is unavailable" in result.stderr
+    assert result.stdout == ""
