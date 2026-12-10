@@ -233,6 +233,12 @@ def _finish_scan(
     compare_baseline_path: Path | None,
     fail_under: int | None,
 ) -> None:
+    if output is not None and any(
+        path is not None and path.resolve() == output.resolve()
+        for path in (save_baseline_path, compare_baseline_path)
+    ):
+        typer.echo("Error: Report output must use a different path from baseline files.", err=True)
+        raise typer.Exit(2)
     baseline = _handle_baseline(report, save_baseline_path, compare_baseline_path)
     content = None
     if output_format == OutputFormat.text:

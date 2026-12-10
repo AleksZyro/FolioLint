@@ -1,8 +1,10 @@
 import json
 
 import pytest
+from typer.testing import CliRunner
 
 from foliolint.baseline import load_baseline
+from foliolint.cli import app
 
 
 @pytest.mark.parametrize("version", [0, 99, True, "2", None])
@@ -20,6 +22,7 @@ def test_accepts_legacy_baseline_without_schema_version(tmp_path):
 
     assert load_baseline(path) == {"checks": []}
 
+
 @pytest.mark.parametrize(
     "checks",
     [[{}], [None], [{"category": " "}], [{"category": "README"}, {"category": "README"}]],
@@ -30,3 +33,16 @@ def test_rejects_invalid_and_duplicate_categories(tmp_path, checks):
 
     with pytest.raises(ValueError, match="Invalid or duplicate check category"):
         load_baseline(path)
+
+
+@pytest.mark.parametrize("flag", ["--save-baseline", "--compare-baseline"])
+def test_report_output_cannot_overwrite_a_baseline(tmp_path, flag):
+    path = tmp_path / "baseline.json"
+    original = '{"checks": []}'
+    path.write_text(original, encoding="utf-8")
+    result = CliRunner().invoke(
+        app, ["scan", str(tmp_path), "--output", str(path), flag, str(path)]
+    )
+    assert result.exit_code == 2
+    assert "different path" in result.stderr
+    assert path.read_text(encoding="utf-8") == original
