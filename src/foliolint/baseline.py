@@ -37,6 +37,12 @@ def load_baseline(path: Path) -> dict[str, Any]:
         type(data["schema_version"]) is not int or data["schema_version"] != BASELINE_SCHEMA_VERSION
     ):
         raise ValueError(f"Unsupported FolioLint baseline schema version: {path}")
+    categories: set[str] = set()
+    for entry in data["checks"]:
+        category = entry.get("category") if isinstance(entry, dict) else None
+        if not isinstance(category, str) or not category.strip() or category in categories:
+            raise ValueError(f"Invalid or duplicate check category in FolioLint baseline: {path}")
+        categories.add(category)
     return data
 
 

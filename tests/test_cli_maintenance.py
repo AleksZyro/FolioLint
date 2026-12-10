@@ -19,3 +19,14 @@ def test_accepts_legacy_baseline_without_schema_version(tmp_path):
     path.write_text('{"checks": []}', encoding="utf-8")
 
     assert load_baseline(path) == {"checks": []}
+
+@pytest.mark.parametrize(
+    "checks",
+    [[{}], [None], [{"category": " "}], [{"category": "README"}, {"category": "README"}]],
+)
+def test_rejects_invalid_and_duplicate_categories(tmp_path, checks):
+    path = tmp_path / "baseline.json"
+    path.write_text(json.dumps({"checks": checks}), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Invalid or duplicate check category"):
+        load_baseline(path)
