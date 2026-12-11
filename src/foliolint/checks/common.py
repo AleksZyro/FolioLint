@@ -73,13 +73,16 @@ def _workflow_files(path: Path, config: ShowcaseConfig | None = None) -> list[Pa
         or not directory(workflows)
     ):
         return []
-    return [
-        file
-        for file in workflows.iterdir()
-        if file.suffix in {".yml", ".yaml"}
-        and regular_file(file)
-        and not (config and ignored_path(file, path, config.ignore.paths))
-    ]
+    return sorted(
+        (
+            file
+            for file in workflows.iterdir()
+            if file.suffix in {".yml", ".yaml"}
+            and regular_file(file)
+            and not (config and ignored_path(file, path, config.ignore.paths))
+        ),
+        key=lambda file: file.relative_to(path).as_posix(),
+    )
 
 
 GENERATED_DIRS = {"dist", "build", "_site", "node_modules", "__pycache__", ".pytest_cache"}
