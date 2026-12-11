@@ -101,6 +101,16 @@ def test_readme_does_not_count_headings_or_keywords_inside_code_blocks(tmp_path:
     assert result.details["tests"] is False
 
 
+def test_readme_recognizes_command_in_unclosed_code_block(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(
+        "# Example\n\n```sh\npython -m foliolint scan .\n", encoding="utf-8"
+    )
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert "code command 'python -m'" in result.details["matches"]["usage"]
+
+
 def test_cli_explain_shows_points(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text("# Example\n\nUsage: run pytest.\n", encoding="utf-8")
     runner = CliRunner()
