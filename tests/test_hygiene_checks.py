@@ -169,6 +169,18 @@ def test_tests_check_ignores_empty_github_actions(tmp_path: Path) -> None:
     assert result.points == 10
 
 
+def test_workflow_files_are_returned_in_stable_path_order(tmp_path: Path) -> None:
+    workflows = tmp_path / ".github" / "workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "zeta.yml").write_text("name: Zeta\n", encoding="utf-8")
+    (workflows / "alpha.yaml").write_text("name: Alpha\n", encoding="utf-8")
+
+    assert common._workflow_files(tmp_path) == [
+        workflows / "alpha.yaml",
+        workflows / "zeta.yml",
+    ]
+
+
 def test_tests_check_does_not_count_python_setup_without_a_check_command(tmp_path: Path) -> None:
     workflows = tmp_path / ".github" / "workflows"
     workflows.mkdir(parents=True)

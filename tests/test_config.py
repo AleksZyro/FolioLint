@@ -137,9 +137,7 @@ def test_project_type_detection_supports_python_and_react(tmp_path: Path) -> Non
 
 
 def test_project_type_detection_does_not_mistake_preact_for_react(tmp_path: Path) -> None:
-    (tmp_path / "package.json").write_text(
-        '{"dependencies": {"preact": "10"}}', encoding="utf-8"
-    )
+    (tmp_path / "package.json").write_text('{"dependencies": {"preact": "10"}}', encoding="utf-8")
 
     assert detect_project_type(tmp_path)[0] == "node"
 
