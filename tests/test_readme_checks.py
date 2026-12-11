@@ -88,6 +88,19 @@ Prototype.
     assert "Matches:" in result.explanation
 
 
+def test_readme_does_not_count_headings_or_keywords_inside_code_blocks(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text(
+        "# Example\n\n```markdown\n## Installation\n## Usage\n## Tests\n```\n",
+        encoding="utf-8",
+    )
+
+    result = check_readme(tmp_path, ShowcaseConfig())
+
+    assert result.details["setup"] is False
+    assert result.details["usage"] is False
+    assert result.details["tests"] is False
+
+
 def test_cli_explain_shows_points(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text("# Example\n\nUsage: run pytest.\n", encoding="utf-8")
     runner = CliRunner()

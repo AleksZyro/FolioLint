@@ -35,7 +35,8 @@ def check_readme(path: Path, config: ShowcaseConfig) -> CheckResult:
         )
 
     text = _read_text(readme)
-    lowered = text.lower()
+    prose = _markdown_without_code_blocks(text)
+    lowered = prose.lower()
     evidence = _readme_evidence(text)
     for section, matches in evidence.items():
         if matches:
@@ -45,7 +46,7 @@ def check_readme(path: Path, config: ShowcaseConfig) -> CheckResult:
             # A heading like "Preview" counts, but the word alone in prose does not.
             terms = ["screenshot", "demo"]
         if _has_any_term(lowered, terms) or (
-            section == "purpose" and _looks_like_project_description(text)
+            section == "purpose" and _looks_like_project_description(prose)
         ):
             matches.append("keyword or content heuristic")
 
@@ -128,11 +129,25 @@ def _readme_evidence(text: str) -> dict[str, list[str]]:
 
 def _markdown_headings(text: str) -> list[str]:
     headings: list[str] = []
-    for line in text.splitlines():
+    for line in _markdown_without_code_blocks(text).splitlines():
         match = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
         if match:
             headings.append(match.group(1).strip().lower())
     return headings
+
+
+def _markdown_without_code_blocks(text: str) -> str:
+    lines = []
+    in_block = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_block = not in_block
+            lines.append("")
+        elif in_block:
+            lines.append("")
+        else:
+            lines.append(line)
+    return "\n".join(lines)
 
 
 def _markdown_code_blocks(text: str) -> list[str]:
