@@ -98,6 +98,6 @@ TEST_FILE_SUFFIXES = (
 WORKFLOW_HINTS = {
     "pytest": ["pytest"],
     "ruff": ["ruff check", "ruff format", "ruff"],
-    "python": ["python-version", "setup-python", "python -m", "python"],
+    "python": ["python -m"],
     "npm_test": ["npm test", "npm run test"],
 }
