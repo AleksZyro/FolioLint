@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from collections.abc import Sequence
 from pathlib import Path
@@ -29,7 +30,7 @@ def detect_project_type(
         None,
     )
     has_react = (
-        any("react" in name.lower() for name in dependency_names)
+        any("react" in re.split(r"[/@._-]", name.lower()) for name in dependency_names)
         or any(_available_file(path, file, ignored_paths) for file in path.glob("*.jsx"))
         or (
             directory(path / "src")
