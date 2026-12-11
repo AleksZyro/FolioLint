@@ -169,6 +169,21 @@ def test_tests_check_ignores_empty_github_actions(tmp_path: Path) -> None:
     assert result.points == 10
 
 
+def test_tests_check_does_not_count_python_setup_without_a_check_command(tmp_path: Path) -> None:
+    workflows = tmp_path / ".github" / "workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "ci.yml").write_text(
+        "jobs:\n  build:\n    steps:\n      - uses: actions/setup-python@v5\n",
+        encoding="utf-8",
+    )
+
+    result = check_tests(tmp_path, ShowcaseConfig())
+
+    assert result.details["github_actions"] is False
+    assert result.details["github_actions_tools"] == []
+    assert result.points == 0
+
+
 def test_tests_check_detects_meaningful_github_actions(tmp_path: Path) -> None:
     tests = tmp_path / "tests"
     tests.mkdir()
