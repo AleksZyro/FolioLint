@@ -163,6 +163,8 @@ def _markdown_code_blocks(text: str) -> list[str]:
             continue
         if in_block:
             current.append(line)
+    if in_block:
+        blocks.append("\n".join(current).lower())
     return blocks
 
 
